@@ -115,6 +115,7 @@ class Subject:
 class Verb:
 	infinitive: str
 	english: str
+	kind: str  # "regular" or "irregular"
 
 
 @dataclass
@@ -188,6 +189,174 @@ def stem(infinitive: str) -> str:
 	"""
 	
 	return infinitive[:-2]
+
+
+IRREGULAR_TABLE: Dict[str, Dict[Tense, Dict[PersonSlot, str]]] = {
+	"ser": {
+		Tense.PRESENT: {
+			PersonSlot.YO: "soy",
+			PersonSlot.TU: "eres",
+			PersonSlot.EL_ELLA_USTED: "es",
+			PersonSlot.NOSOTROS: "somos",
+			PersonSlot.VOSOTROS: "sois",
+			PersonSlot.ELLOS_USTEDES: "son",
+		},
+		Tense.PRETERITE: {
+			PersonSlot.YO: "fui",
+			PersonSlot.TU: "fuiste",
+			PersonSlot.EL_ELLA_USTED: "fue",
+			PersonSlot.NOSOTROS: "fuimos",
+			PersonSlot.VOSOTROS: "fuisteis",
+			PersonSlot.ELLOS_USTEDES: "fueron",
+		},
+		Tense.IMPERFECT: {
+			PersonSlot.YO: "era",
+			PersonSlot.TU: "eras",
+			PersonSlot.EL_ELLA_USTED: "era",
+			PersonSlot.NOSOTROS: "éramos",
+			PersonSlot.VOSOTROS: "erais",
+			PersonSlot.ELLOS_USTEDES: "eran",
+		},
+		Tense.SUBJ_PRESENT: {
+			PersonSlot.YO: "sea",
+			PersonSlot.TU: "seas",
+			PersonSlot.EL_ELLA_USTED: "sea",
+			PersonSlot.NOSOTROS: "seamos",
+			PersonSlot.VOSOTROS: "seáis",
+			PersonSlot.ELLOS_USTEDES: "sean",
+		},
+	},
+	"ir": {
+		Tense.PRESENT: {
+			PersonSlot.YO: "voy",
+			PersonSlot.TU: "vas",
+			PersonSlot.EL_ELLA_USTED: "va",
+			PersonSlot.NOSOTROS: "vamos",
+			PersonSlot.VOSOTROS: "vais",
+			PersonSlot.ELLOS_USTEDES: "van",
+		},
+		Tense.PRETERITE: {
+			PersonSlot.YO: "fui",
+			PersonSlot.TU: "fuiste",
+			PersonSlot.EL_ELLA_USTED: "fue",
+			PersonSlot.NOSOTROS: "fuimos",
+			PersonSlot.VOSOTROS: "fuisteis",
+			PersonSlot.ELLOS_USTEDES: "fueron",
+		},
+		Tense.IMPERFECT: {
+			PersonSlot.YO: "iba",
+			PersonSlot.TU: "ibas",
+			PersonSlot.EL_ELLA_USTED: "iba",
+			PersonSlot.NOSOTROS: "íbamos",
+			PersonSlot.VOSOTROS: "ibais",
+			PersonSlot.ELLOS_USTEDES: "iban",
+		},
+		Tense.SUBJ_PRESENT: {
+			PersonSlot.YO: "vaya",
+			PersonSlot.TU: "vayas",
+			PersonSlot.EL_ELLA_USTED: "vaya",
+			PersonSlot.NOSOTROS: "vayamos",
+			PersonSlot.VOSOTROS: "vayáis",
+			PersonSlot.ELLOS_USTEDES: "vayan",
+		},
+	},
+	"ver": {
+		Tense.PRESENT: {
+			PersonSlot.YO: "veo",
+			PersonSlot.TU: "ves",
+			PersonSlot.EL_ELLA_USTED: "ve",
+			PersonSlot.NOSOTROS: "vemos",
+			PersonSlot.VOSOTROS: "veis",
+			PersonSlot.ELLOS_USTEDES: "ven",
+		},
+		Tense.PRETERITE: {
+			PersonSlot.YO: "vi",
+			PersonSlot.TU: "viste",
+			PersonSlot.EL_ELLA_USTED: "vio",
+			PersonSlot.NOSOTROS: "vimos",
+			PersonSlot.VOSOTROS: "visteis",
+			PersonSlot.ELLOS_USTEDES: "vieron",
+		},
+		Tense.IMPERFECT: {
+			PersonSlot.YO: "veía",
+			PersonSlot.TU: "veías",
+			PersonSlot.EL_ELLA_USTED: "veía",
+			PersonSlot.NOSOTROS: "veíamos",
+			PersonSlot.VOSOTROS: "veíais",
+			PersonSlot.ELLOS_USTEDES: "veían",
+		},
+		Tense.SUBJ_PRESENT: {
+			PersonSlot.YO: "vea",
+			PersonSlot.TU: "veas",
+			PersonSlot.EL_ELLA_USTED: "vea",
+			PersonSlot.NOSOTROS: "veamos",
+			PersonSlot.VOSOTROS: "veáis",
+			PersonSlot.ELLOS_USTEDES: "vean",
+		},
+	},
+	"dar": {
+		Tense.PRESENT: {
+			PersonSlot.YO: "doy",
+			PersonSlot.TU: "das",
+			PersonSlot.EL_ELLA_USTED: "da",
+			PersonSlot.NOSOTROS: "damos",
+			PersonSlot.VOSOTROS: "dais",
+			PersonSlot.ELLOS_USTEDES: "dan",
+		},
+		Tense.PRETERITE: {
+			PersonSlot.YO: "di",
+			PersonSlot.TU: "diste",
+			PersonSlot.EL_ELLA_USTED: "dio",
+			PersonSlot.NOSOTROS: "dimos",
+			PersonSlot.VOSOTROS: "disteis",
+			PersonSlot.ELLOS_USTEDES: "dieron",
+		},
+		Tense.SUBJ_PRESENT: {
+			PersonSlot.YO: "dé",
+			PersonSlot.TU: "des",
+			PersonSlot.EL_ELLA_USTED: "dé",
+			PersonSlot.NOSOTROS: "demos",
+			PersonSlot.VOSOTROS: "deis",
+			PersonSlot.ELLOS_USTEDES: "den",
+		},
+	},
+	"tener": {
+		Tense.PRESENT: {
+			PersonSlot.YO: "tengo",
+			PersonSlot.TU: "tienes",
+			PersonSlot.EL_ELLA_USTED: "tiene",
+			PersonSlot.NOSOTROS: "tenemos",
+			PersonSlot.VOSOTROS: "tenéis",
+			PersonSlot.ELLOS_USTEDES: "tienen",
+		},
+		Tense.PRETERITE: {
+			PersonSlot.YO: "tuve",
+			PersonSlot.TU: "tuviste",
+			PersonSlot.EL_ELLA_USTED: "tuvo",
+			PersonSlot.NOSOTROS: "tuvimos",
+			PersonSlot.VOSOTROS: "tuvisteis",
+			PersonSlot.ELLOS_USTEDES: "tuvieron",
+		},
+		Tense.SUBJ_PRESENT: {
+			PersonSlot.YO: "tenga",
+			PersonSlot.TU: "tengas",
+			PersonSlot.EL_ELLA_USTED: "tenga",
+			PersonSlot.NOSOTROS: "tengamos",
+			PersonSlot.VOSOTROS: "tengáis",
+			PersonSlot.ELLOS_USTEDES: "tengan",
+		},
+	},
+}
+
+
+FUTURE_STEM_OVERRIDE: Dict[str, str] = {
+	"tener": "tendr",
+}
+
+
+CONDITIONAL_STEM_OVERRIDE: Dict[str, str] = {
+	"tener": "tendr",
+}
 
 
 def conjugation_table_regular(infinitive: str, tense: Tense) -> Dict[PersonSlot, str]:
@@ -280,13 +449,52 @@ def english_hint(subject: Subject, verb: Verb, tense: Tense) -> str:
 	return f"{subject.text_en} {base}"
 
 
+def conjugation_table_any(infinitive: str, tense: Tense) -> Dict[PersonSlot, str]:
+	"""
+	conjugation_table_any
+
+	Parameters:
+		infinitive:
+			Verb infinitive.
+		tense:
+			Target tense.
+
+	Return:
+		Mapping of person slot -> conjugated form.
+
+	Notes:
+		- Uses irregular tables where defined.
+		- Falls back to regular conjugation rules.
+		- Future/conditional stem overrides are supported for a small set.
+	"""
+	
+	if infinitive in IRREGULAR_TABLE and tense in IRREGULAR_TABLE[infinitive]:
+		return dict(IRREGULAR_TABLE[infinitive][tense])
+
+	# Future/conditional: allow stem overrides, otherwise regular "infinitive + endings".
+	if tense == Tense.FUTURE and infinitive in FUTURE_STEM_OVERRIDE:
+		base = FUTURE_STEM_OVERRIDE[infinitive]
+		endings = ["é", "ás", "á", "emos", "éis", "án"]
+		return {slot: base + end for slot, end in zip(PERSON_ORDER, endings)}
+
+	if tense == Tense.CONDITIONAL and infinitive in CONDITIONAL_STEM_OVERRIDE:
+		base = CONDITIONAL_STEM_OVERRIDE[infinitive]
+		endings = ["ía", "ías", "ía", "íamos", "íais", "ían"]
+		return {slot: base + end for slot, end in zip(PERSON_ORDER, endings)}
+
+	return conjugation_table_regular(infinitive, tense)
+
+
+
 def build_all_tenses(infinitive: str, tenses: Sequence[Tense]) -> Dict[Tense, Dict[PersonSlot, str]]:
 	"""
 	build_all_tenses
 
 	Parameters:
 		infinitive:
-			Regular infinitive.
+			Verb infinitive.
+		tenses:
+			Tenses to generate.
 
 	Return:
 		Mapping: tense -> (person slot -> conjugation).
@@ -294,7 +502,7 @@ def build_all_tenses(infinitive: str, tenses: Sequence[Tense]) -> Dict[Tense, Di
 	
 	out: Dict[Tense, Dict[PersonSlot, str]] = {}
 	for tn in tenses:
-		out[tn] = conjugation_table_regular(infinitive, tn)
+		out[tn] = conjugation_table_any(infinitive, tn)
 	return out
 
 
@@ -303,7 +511,8 @@ def make_answer_choices(
 	target_tense: Tense,
 	target_slot: PersonSlot,
 	max_answers: int,
-) -> List[Tuple[int, Tense, PersonSlot, str]]:
+	verb_infinitive: str,
+) -> List[Tuple[int, Tense, PersonSlot, str, str]]:
 	"""
 	make_answer_choices
 
@@ -316,9 +525,11 @@ def make_answer_choices(
 			The person slot the user is being quizzed on.
 		max_answers:
 			Maximum number of answer choices to present.
+		verb_infinitive:
+			Verb infinitive, used to display stem+ending.
 
 	Return:
-		Randomized list of (choice_number, tense, slot, conjugated_form).
+		Randomized list of (choice_number, tense, slot, full_form, display_string).
 	"""
 	
 	items: List[Tuple[Tense, PersonSlot, str]] = []
@@ -326,7 +537,6 @@ def make_answer_choices(
 		for slot, form in table.items():
 			items.append((tn, slot, form))
 
-	# Always include the correct answer
 	correct = (target_tense, target_slot, all_forms_by_tense[target_tense][target_slot])
 	items = [i for i in items if i != correct]
 	random.shuffle(items)
@@ -334,9 +544,17 @@ def make_answer_choices(
 	chosen = [correct] + items[: max(0, max_answers - 1)]
 	random.shuffle(chosen)
 
-	out: List[Tuple[int, Tense, PersonSlot, str]] = []
+	stem = verb_infinitive[:-2]
+	out: List[Tuple[int, Tense, PersonSlot, str, str]] = []
 	for idx, (tn, slot, form) in enumerate(chosen, start=1):
-		out.append((idx, tn, slot, form))
+		if form.startswith(stem):
+			ending = form[len(stem):]
+		else:
+			# Irregular (or otherwise non-stem-derived) form; show the full form as the “ending”.
+			ending = form
+
+		display = f"{verb_infinitive} + {ending} -> {form}"
+		out.append((idx, tn, slot, form, display))
 	return out
 
 
@@ -358,7 +576,7 @@ def read_answer(max_choice: int) -> str:
 def check_answer(
 	user: str,
 	expected: str,
-	choices: List[Tuple[int, Tense, PersonSlot, str]],
+	choices: List[Tuple[int, Tense, PersonSlot, str, str]],
 ) -> Tuple[bool, Optional[str]]:
 	"""
 	check_answer
@@ -377,7 +595,7 @@ def check_answer(
 	
 	if user.isdigit():
 		n = int(user)
-		for idx, _tn, _slot, form in choices:
+		for idx, _tn, _slot, form, _display in choices:
 			if idx == n:
 				user = form
 				break
@@ -389,6 +607,7 @@ def check_answer(
 		return (False, "Close: spelling is right but you're missing/incorrect on accents.")
 
 	return (False, None)
+
 
 
 def ask_question(q: Question) -> bool:
@@ -418,11 +637,11 @@ def ask_question(q: Question) -> bool:
 		q.tense,
 		q.subject.slot,
 		q.max_answers,
+		q.verb.infinitive,
 	)
-	print("Answer choices (all tenses, randomized):")
-	for idx, _tn, _slot, form in choices:
-		# Per user request: do not reveal person/tense labels here.
-		print(f"  {idx}. {form}")
+	print("Answer choices (randomized):")
+	for idx, _tn, _slot, _form, display in choices:
+		print(f"  {idx}. {display}")
 	print()
 
 	user = read_answer(len(choices))
@@ -436,6 +655,7 @@ def ask_question(q: Question) -> bool:
 		print(feedback)
 	print(f"Expected: {q.expected}")
 	return False
+
 
 
 def make_random_question(
@@ -492,7 +712,7 @@ def main() -> int:
 	
 	parser = argparse.ArgumentParser(
 		prog="conjugator.py",
-		description="Spanish verb drill for regular verbs.",
+		description="Spanish verb drill for regular + common irregular verbs.",
 	)
 	parser.add_argument(
 		"--max-answers",
@@ -509,6 +729,13 @@ def main() -> int:
 			"Examples: present,preterite ; imp,fut ; subj. "
 			"Valid names: " + ", ".join(sorted(set(TENSE_NAME_MAP.keys())))
 		),
+	)
+	parser.add_argument(
+		"--verb-types",
+		type=str,
+		choices=["regular", "irregular", "both"],
+		default="both",
+		help="Select which verbs to drill: regular, irregular, or both (default: both).",
 	)
 
 	args = parser.parse_args()
@@ -547,25 +774,43 @@ def main() -> int:
 	]
 
 	verbs: List[Verb] = [
-		Verb("hablar", "speak"),
-		Verb("trabajar", "work"),
-		Verb("estudiar", "study"),
-		Verb("mirar", "watch"),
-		Verb("comprar", "buy"),
-		Verb("comer", "eat"),
-		Verb("beber", "drink"),
-		Verb("aprender", "learn"),
-		Verb("vender", "sell"),
-		Verb("vivir", "live"),
-		Verb("abrir", "open"),
-		Verb("escribir", "write"),
-		Verb("recibir", "receive"),
+		# Regular verbs
+		Verb("hablar", "speak", "regular"),
+		Verb("trabajar", "work", "regular"),
+		Verb("estudiar", "study", "regular"),
+		Verb("mirar", "watch", "regular"),
+		Verb("comprar", "buy", "regular"),
+		Verb("comer", "eat", "regular"),
+		Verb("beber", "drink", "regular"),
+		Verb("aprender", "learn", "regular"),
+		Verb("vender", "sell", "regular"),
+		Verb("vivir", "live", "regular"),
+		Verb("abrir", "open", "regular"),
+		Verb("escribir", "write", "regular"),
+		Verb("recibir", "receive", "regular"),
+
+		# Common irregular verbs
+		Verb("ir", "go", "irregular"),
+		Verb("ser", "be", "irregular"),
+		Verb("ver", "see", "irregular"),
+		Verb("dar", "give", "irregular"),
+		Verb("tener", "have", "irregular"),
 	]
+
+	# Filter verbs by --verb-types
+	if args.verb_types == "regular":
+		verbs = [v for v in verbs if v.kind == "regular"]
+	elif args.verb_types == "irregular":
+		verbs = [v for v in verbs if v.kind == "irregular"]
+
+	if not verbs:
+		print("No verbs selected (check --verb-types).", file=sys.stderr)
+		return 2
 
 	scheduled: List[ScheduledReview] = []
 	turn = 0
 
-	print("Spanish verb drill (regular verbs). Ctrl-C to exit.")
+	print("Spanish verb drill (regular + irregular). Ctrl-C to exit.")
 	print("Tip: you can answer with the conjugated form OR the choice number.")
 
 	try:
