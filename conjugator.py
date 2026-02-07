@@ -434,18 +434,110 @@ def english_hint(subject: Subject, verb: Verb, tense: Tense) -> str:
 	"""
 	
 	base = verb.english
+
+	# Some subjects are plural in English even if they map to a 3rd-person singular slot in Spanish.
+	plural_subjects = {
+		"people",
+		"my friends",
+		"my parents",
+		"the students",
+	}
+
+	def is_plural() -> bool:
+		if subject.slot in (PersonSlot.NOSOTROS, PersonSlot.VOSOTROS, PersonSlot.ELLOS_USTEDES):
+			return True
+		return subject.text_en in plural_subjects
+
+	def present_3sg(v: str) -> str:
+		if v.endswith(("s", "sh", "ch", "x", "z", "o")):
+			return v + "es"
+		if v.endswith("y") and len(v) >= 2 and v[-2] not in "aeiou":
+			return v[:-1] + "ies"
+		return v + "s"
+
+	def past_regular(v: str) -> str:
+		if v.endswith("e"):
+			return v + "d"
+		if v.endswith("y") and len(v) >= 2 and v[-2] not in "aeiou":
+			return v[:-1] + "ied"
+		return v + "ed"
+
+	def present_participle(v: str) -> str:
+		if v.endswith("ie"):
+			return v[:-2] + "ying"
+		if v.endswith("e") and not v.endswith("ee"):
+			return v[:-1] + "ing"
+		return v + "ing"
+
+	def be_present() -> str:
+		# Map by slot, but allow plural English overrides.
+		if subject.slot == PersonSlot.YO:
+			return "am"
+		if is_plural():
+			return "are"
+		if subject.slot == PersonSlot.TU:
+			return "are"
+		return "is"
+
+	def be_past() -> str:
+		if subject.slot == PersonSlot.YO:
+			return "was"
+		if is_plural():
+			return "were"
+		if subject.slot == PersonSlot.TU:
+			return "were"
+		return "was"
+
+	irregular_past: Dict[str, str] = {
+		"go": "went",
+		"be": "was",  # handled separately
+		"see": "saw",
+		"give": "gave",
+		"have": "had",
+		"eat": "ate",
+		"drink": "drank",
+		"write": "wrote",
+		"buy": "bought",
+		"sell": "sold",
+		"speak": "spoke",
+		"learn": "learned",
+		"work": "worked",
+		"watch": "watched",
+		"study": "studied",
+		"open": "opened",
+		"receive": "received",
+	}
+
+	third_person_singular = (not is_plural()) and (subject.slot == PersonSlot.EL_ELLA_USTED)
+
 	if tense == Tense.PRESENT:
+		if base == "be":
+			return f"{subject.text_en} {be_present()}"
+		if third_person_singular:
+			return f"{subject.text_en} {present_3sg(base)}"
 		return f"{subject.text_en} {base}"
+
 	if tense == Tense.PRETERITE:
-		return f"{subject.text_en} {base}ed (I did it once / completed)"
+		if base == "be":
+			return f"{subject.text_en} {be_past()}"
+		if base in irregular_past:
+			return f"{subject.text_en} {irregular_past[base]}"
+		return f"{subject.text_en} {past_regular(base)}"
+
 	if tense == Tense.IMPERFECT:
-		return f"{subject.text_en} used to {base} / was {base}ing"
+		be = be_past()
+		return f"{subject.text_en} used to {base} / {be} {present_participle(base)}"
+
 	if tense == Tense.FUTURE:
 		return f"{subject.text_en} will {base}"
+
 	if tense == Tense.CONDITIONAL:
 		return f"{subject.text_en} would {base}"
+
 	if tense == Tense.SUBJ_PRESENT:
-		return f"... that {subject.text_en} {base} (subjunctive)"
+		# English uses bare infinitive after 'that', including 'be'.
+		return f"... that {subject.text_en} {base}"
+
 	return f"{subject.text_en} {base}"
 
 
